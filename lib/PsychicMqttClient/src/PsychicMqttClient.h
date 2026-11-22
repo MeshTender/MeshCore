@@ -346,6 +346,12 @@ public:
     bool connected();
 
     /**
+     * @brief The underlying esp-mqtt client handle (nullptr before the first
+     *        connect()), for registering extra event handlers.
+     */
+    esp_mqtt_client_handle_t getMqttClient() const { return _client; }
+
+    /**
      * @brief Commits the pending configuration to the SDK client, creating it
      *        if it does not exist yet, WITHOUT starting it.
      *
