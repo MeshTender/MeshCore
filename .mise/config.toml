@@ -25,3 +25,7 @@ OBSERVER_VARIANT_TAG = "-meshtender"
 # Added to every PlatformIO build. PlatformIO resolves ${sysenv.*} when it
 # builds, so a key overridden in config.dev.toml applies here too.
 PLATFORMIO_BUILD_FLAGS = "-DMESHTENDER_SERVER_PUBKEY='\"${sysenv.MESHTENDER_SERVER_PUBKEY}\"'"
+
+[tasks.build]
+description = "Build every board and publish to FIRMWARE_PUBLISH_DIR; --variant ENV builds one locally"
+run = "scripts/meshtender_build.sh"
