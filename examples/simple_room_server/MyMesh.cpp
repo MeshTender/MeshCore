@@ -9,6 +9,7 @@
 #include <WiFi.h>
 #endif
 #include <helpers/OtaChannel.h>
+#include <helpers/MeshTenderRelay.h>
 #if defined(WITH_MQTT_NEIGHBORS)
 #include <helpers/MQTTConnectionPolicy.h>  // kSyncedClockEpoch
 #include <helpers/MQTTNeighborsPolicy.h>
@@ -1025,6 +1026,9 @@ void MyMesh::begin(FILESYSTEM *fs) {
 #endif
 
   acl.load(_fs, self_id);
+#if defined(WITH_MQTT_BRIDGE) && defined(ESP_PLATFORM)
+  MeshTenderRelay::begin(_fs, acl, self_id, MyMesh::saveFilter);
+#endif
   region_map.load(_fs);
 
   // establish default-scope
@@ -1554,6 +1558,9 @@ void MyMesh::handleCommand(uint32_t sender_timestamp, char *command, char *reply
   } else if (memcmp(command, "set repeat on", 13) == 0) {
     strcpy(reply, "ERR - repeat now deprecated");
   } else{
+#if defined(WITH_MQTT_BRIDGE) && defined(ESP_PLATFORM)
+    if (MeshTenderRelay::handleCommand(command, reply)) return;
+#endif
     _cli.handleCommand(sender_timestamp, command, reply);  // common CLI commands
   }
 }
@@ -1566,6 +1573,9 @@ void MyMesh::loop() {
   // Check radio FIRST to ensure we don't miss incoming packets
   // MQTT processing can take time, so we prioritize radio reception
   mesh::Mesh::loop();
+#if defined(WITH_MQTT_BRIDGE) && defined(ESP_PLATFORM)
+  MeshTenderRelay::loop(*this, *getTables(), acl, self_id);
+#endif
 
 #ifdef WITH_MQTT_BRIDGE
   _bridge_ctl.poll(*this, bridge);
