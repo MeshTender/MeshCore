@@ -1,0 +1,27 @@
+# Tooling and build settings for the MeshTender fork.
+#
+# `MISE_ENV=dev` also loads .mise/config.dev.toml (not committed), which
+# overrides values below for development, such as MeshTender's dev server key.
+
+[tools]
+uv = "latest"
+# cryptography: scripts/generate_cert_bundle.py runs inside PlatformIO's venv.
+"pipx:platformio" = { version = "latest", uvx_args = "--with cryptography" }
+
+[env]
+# MeshTender's server identity. Observers add it to their ACL as an admin and
+# accept TX frames signed by it.
+MESHTENDER_SERVER_PUBKEY = "a5ed2cccad241b25fb5f78213494a84ab6246dc9560f027c71f6cd377b5d78df"
+
+# OTA channels, read by build.sh. All of them point at our firmware host so
+# `ota update` and `ota branch` never reach upstream's builds.
+OTA_MANIFEST_BASE_URL = "https://firmware.meshtender.com/v"
+OTA_MANIFEST_BASE_STABLE_URL = "https://firmware.meshtender.com/v"
+OTA_MANIFEST_BASE_DEV_URL = "https://firmware.meshtender.com/beta/v"
+
+# Builds report vX.Y.Z.N-meshtender-<hash> (see build.sh).
+OBSERVER_VARIANT_TAG = "-meshtender"
+
+# Added to every PlatformIO build. PlatformIO resolves ${sysenv.*} when it
+# builds, so a key overridden in config.dev.toml applies here too.
+PLATFORMIO_BUILD_FLAGS = "-DMESHTENDER_SERVER_PUBKEY='\"${sysenv.MESHTENDER_SERVER_PUBKEY}\"'"
