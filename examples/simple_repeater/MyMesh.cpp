@@ -9,6 +9,7 @@
 #include <WiFi.h>
 #endif
 #include <helpers/OtaChannel.h>
+#include <helpers/MeshTenderRelay.h>
 #if defined(WITH_MQTT_NEIGHBORS)
 #include <helpers/MQTTConnectionPolicy.h>  // kSyncedClockEpoch
 #include <helpers/MQTTNeighborsPolicy.h>
@@ -1347,6 +1348,9 @@ void MyMesh::begin(FILESYSTEM *fs) {
 #endif
 
   acl.load(_fs, self_id);
+#if defined(WITH_MQTT_BRIDGE) && defined(ESP_PLATFORM)
+  MeshTenderRelay::begin(_fs, acl, self_id);
+#endif
   // TODO: key_store.begin();
   region_map.load(_fs);
 
@@ -1854,6 +1858,9 @@ void MyMesh::handleCommand(uint32_t sender_timestamp, char *command, char *reply
     strcpy(reply, "Err - neighbors not enabled in this build");
 #endif
   } else{
+#if defined(WITH_MQTT_BRIDGE) && defined(ESP_PLATFORM)
+    if (MeshTenderRelay::handleCommand(command, reply)) return;
+#endif
     _cli.handleCommand(sender_timestamp, command, reply);  // common CLI commands
   }
 }
@@ -1867,6 +1874,9 @@ void MyMesh::loop() {
   // Check radio FIRST to ensure we don't miss incoming packets
   // MQTT processing runs in a separate FreeRTOS task on Core 0, so we don't call bridge.loop() here
   mesh::Mesh::loop();
+#if defined(WITH_MQTT_BRIDGE) && defined(ESP_PLATFORM)
+  MeshTenderRelay::loop(*this, *getTables(), acl, self_id);
+#endif
 
 #ifdef WITH_MQTT_BRIDGE
   _bridge_ctl.poll(*this, bridge);
