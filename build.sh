@@ -174,7 +174,7 @@ build_firmware() {
   # flasher keys off that existing pattern.
   VARIANT_TAG=""
   case "$1" in
-    *observer*) VARIANT_TAG="-observer" ;;
+    *observer*) VARIANT_TAG="${OBSERVER_VARIANT_TAG--observer}" ;;
   esac
 
   # Optional release-channel marker (e.g. OTA_CHANNEL_TAG=beta -> "-observer-beta"),
