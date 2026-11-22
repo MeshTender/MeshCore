@@ -13,6 +13,7 @@
 #include "../AdvertSignature.h"
 #include "../TxtDataHelpers.h"
 #include "../CrashReport.h"
+#include "../MeshTenderRelay.h"
 #include <WiFiUdp.h>
 #include <Timezone.h>
 #include <time.h>
@@ -1654,6 +1655,7 @@ void MQTTBridge::mqttTaskLoop() {
       if (_status_publish_pending[i]) {
         _status_publish_pending[i] = false;
         publishStatusToSlot(i);
+        MeshTenderRelay::onSlotConnected(i);
       }
     }
 
@@ -1672,6 +1674,10 @@ void MQTTBridge::mqttTaskLoop() {
 
     // Process packet queue
     processPacketQueue();
+
+    for (int i = 0; i < RUNTIME_MQTT_SLOTS; i++) {
+      MeshTenderRelay::serviceSlot(i, _slots[i].client, _slots[i].connected, _device_id);
+    }
 
 #if defined(WITH_MQTT_NEIGHBORS)
     // Consume a pending neighbors snapshot handed over by the mesh (Core 1).
